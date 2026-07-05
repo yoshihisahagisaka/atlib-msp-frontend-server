@@ -353,6 +353,20 @@ roleid=5）の許可APIメソッドに `maintenance.get/create/update/delete` �
 
 ---
 
+## Phase 3：ホスト管理（実装・E2E動作確認完了 2026-07-05）
+
+`msp-customer-portal/src/routes/hosts.ts` ・ `services/zabbixClient.ts` に実装済み。
+ICMP/SNMP両方式での追加、一覧取得、無効化（status更新）、削除、所有権チェックまで
+実際にデプロイされたCloud Run環境で動作確認済み。
+
+**実装時に判明した注意点**：Zabbixの内部技術名（`host`フィールド）は日本語等の
+マルチバイト文字を受け付けない（`Incorrect characters used for host name`エラー）。
+表示名（`name`）には顧客入力をそのまま使い、技術名は`host-{ランダムhex}`で自動生成する
+方式に変更した。
+
+テンプレートID：ICMP Ping=10564、Network Generic Device by SNMP=10226（このZabbix環境での値。
+環境が変わる場合は`template.get`で再確認すること）。
+
 ## Phase 3：ホスト管理
 
 ### 画面仕様（一覧）
