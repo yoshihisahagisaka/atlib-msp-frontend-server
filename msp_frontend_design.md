@@ -276,7 +276,13 @@ Disaster       : 32 (bit 5)
 
 ---
 
-## Phase 2：メンテナンス設定
+## Phase 2：メンテナンス設定（実装・E2E動作確認完了 2026-07-05）
+
+`msp-customer-portal/src/routes/maintenance.ts` ・ `services/zabbixClient.ts` に実装済み。
+一覧取得・作成・更新・削除・所有権チェック（他顧客のmaintenanceidを操作できないこと）まで
+実際にデプロイされたCloud Run環境で動作確認済み。Zabbix側ロール（`msp-customer-portal-service`,
+roleid=5）の許可APIメソッドに `maintenance.get/create/update/delete` と `host.get` を追加済み。
+
 
 ### 画面仕様
 
