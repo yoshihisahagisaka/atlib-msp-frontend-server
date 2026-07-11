@@ -421,7 +421,7 @@ IPアドレス        [                    ]
 | 操作 | Zabbix API | 備考 |
 |---|---|---|
 | 一覧取得 | `host.get` | groupids で顧客グループに限定、selectInterfaces付与 |
-| 追加 | `host.create` | groupids・proxy_hostid はバックエンドで強制付与 |
+| 追加 | `host.create` | groupids・monitored_by/proxyid はバックエンドで強制付与 |
 | 無効化 | `host.update` | `status: 1`（0=有効, 1=無効） |
 | 有効化 | `host.update` | `status: 0` |
 | 削除 | `host.delete` | 確認ダイアログ2段階。過去データも消える旨を警告 |
@@ -445,7 +445,8 @@ IPアドレス        [                    ]
   ],
   "groups": [{ "groupid": "<顧客グループID>" }],
   "templates": [{ "templateid": "<ICMP PingのテンプレートID>" }],
-  "proxy_hostid": "<顧客環境のProxyID>",
+  "monitored_by": 1,        // 1: プロキシ経由で監視（Zabbix 7.0でproxy_hostidから変更）
+  "proxyid": "<顧客環境のProxyID>",
   "inventory_mode": 1
 }
 
@@ -470,7 +471,8 @@ IPアドレス        [                    ]
   ],
   "groups": [{ "groupid": "<顧客グループID>" }],
   "templates": [{ "templateid": "<Network Generic Device by SNMPのテンプレートID>" }],
-  "proxy_hostid": "<顧客環境のProxyID>",
+  "monitored_by": 1,        // 1: プロキシ経由で監視（Zabbix 7.0でproxy_hostidから変更）
+  "proxyid": "<顧客環境のProxyID>",
   "inventory_mode": 1
 }
 ```
