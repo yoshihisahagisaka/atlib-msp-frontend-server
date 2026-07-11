@@ -639,6 +639,27 @@ AP/プリンター等）の手動設定が両ツールともブラウザの`loca
    `atlib_monthly_report.html`と同じ設定（`layout.hierarchical`、`direction:'UD'`、`physics:false`、
    役割別level固定）に変更し、更新のたびに配置が変わる問題を解消した。
 
+### Phase 5-c：初期ズームの自動フィット、上位接続先・ケーブル種別のポータル移管（実装 2026-07-11）
+
+Phase 5-bの本番反映後、実機確認で3点の追加要望が出た。
+
+1. **初期表示のズームが合わない問題**: `public/topology.html`は永続的な`vis.DataSet`への差分更新方式
+   （レイアウトが毎回リセットされないようにするため意図的にそうしている）のため、`network.fit()`を
+   一度も呼んでおらず、ページロード直後は既定のズーム率のまま画面が真っ白に見える不具合があった。
+   初回のデータ取得成功時のみ`network.once('afterDrawing', () => network.fit(...))`を呼ぶよう修正
+   （`atlib_monthly_report.html`の`_renderTopologyMap`が使っている手法と同じ。2回目以降のポーリングでは
+   呼ばず、ユーザーのズーム・パン操作を保持する）。
+2. **上位接続先・ケーブル種別のポータル移管**: 役割タグと同じパターンで、`tag="uplink"`（接続先ホスト名、
+   `atlib_monthly_report.html`の`remote`列と同じ名前ベースの照合方式）・`tag="cableType"`
+   （`cat6`/`cat5e`/`wifi`）を追加。`setHostConnection` / `PUT /:hostId/connection`で顧客ポータルが
+   書き込み、LLDPで自動検出できない機器（AP配下の無線機器等）向けの手動接続指定に使う。
+   `atlib_monthly_report.html`側は`getHostUplink()`/`getHostCableType()`で読み取り専用化した
+   （役割と同じく、監視外の手動追加機器は従来どおりlocalStorageのまま）。
+3. **接続線のスタイル**: 組織図のような直角の「カギ線」が要望されたが、vis-networkには完全な直角
+   （orthogonal/elbow connector）を描く標準機能がないため、まず`smooth:{type:'vertical',roundness:0}`
+   （cubicBezierより角ばった近似）に変更して評価してもらう方針とした。完全な直角が必要な場合は
+   エッジ座標を自前計算するカスタム実装が別途必要（未着手）。
+
 ---
 
 ## 既存システムとの整合性
