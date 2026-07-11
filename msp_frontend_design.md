@@ -600,6 +600,26 @@ CREATE TABLE password_reset_tokens (
 
 ---
 
+## Phase 5：リアルタイムトポロジー・障害可視化（実装 2026-07-11、Cloud Run反映済み）
+
+`msp-customer-portal/src/routes/topology.ts` ・ `services/zabbixClient.ts`（`getTopologyData`）・
+`public/topology.html` に実装。役割別カラーリング（`atlib_monthly_report.html`の`_renderTopologyMap`
+を踏襲）に加え、アクティブなトリガーを持つホストへ赤枠オーバーレイを表示する。30秒ごとのポーリングで
+`vis-network`の`DataSet.update()`により差分更新する。
+
+**実装時に判明した注意点**：`getTopologyData`はLLDP隣接関係の取得に`item.get`を呼ぶが、
+Zabbix側ロール（`msp-customer-portal-service`, roleid=5）の許可APIメソッド（ホワイトリスト、
+`api.mode=1`）に`item.get`が含まれておらず、`Application error. (No permissions to call "item.get".)`
+で失敗した。2026-07-11、許可APIメソッドに`item.get`を追加して解消（読み取り専用・ホストグループの
+アクセス範囲自体は変更なし）。
+
+検証: `MSP/atLIB株式会社様`（groupid=22、実機4台）をテスト用サンプル顧客アカウントの
+`customer_hostgroups`に追加した上で、ポータルの機器管理・トポロジー画面で実機表示を確認。
+なお同グループの機器は現状LLDPデータを送出していないため、ノード表示・役割カラーリングの確認までで、
+LLDPによる接続線（エッジ）表示の確認は別途LLDP対応機器で行う必要がある。
+
+---
+
 ## 既存システムとの整合性
 
 添付の月次レポート（atlib_monthly_report.html）との関係：
