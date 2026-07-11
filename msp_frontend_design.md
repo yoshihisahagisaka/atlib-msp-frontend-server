@@ -618,6 +618,27 @@ Zabbix側ロール（`msp-customer-portal-service`, roleid=5）の許可APIメ�
 なお同グループの機器は現状LLDPデータを送出していないため、ノード表示・役割カラーリングの確認までで、
 LLDPによる接続線（エッジ）表示の確認は別途LLDP対応機器で行う必要がある。
 
+### Phase 5-b：役割データの一元化とレイアウト安定化（実装 2026-07-11）
+
+`atlib_monthly_report.html`にも独立したトポロジー描画機能が既に存在しており、役割（ルーター/スイッチ/
+AP/プリンター等）の手動設定が両ツールともブラウザの`localStorage`にしか保存されず、どちらで設定しても
+他方はもちろん同じツールの別ブラウザにも共有されない問題があった（「監視と連動していない」）。
+
+比較の結果、テナント分離・自動更新・障害可視化は顧客ポータルが優位である一方、`atlib_monthly_report.html`
+は`vis-network`の`hierarchical`レイアウト（役割別にlevelを固定、physics無効）により**再描画のたびに
+配置が変わらない**という利点を持っていた（顧客ポータル側は物理シミュレーションのレイアウトで、更新の
+たびにノード位置が変わる問題があった）。両者の良い部分を統合する形で以下を実施した。
+
+1. **役割データをZabbixホストタグ（`tag="role"`）に一元化**。顧客ポータルを唯一の書き込み元とし
+   （`zabbixClient.ts`の`setHostRole` / `routes/topology.ts`の`PUT /:hostId/role`）、
+   `atlib_monthly_report.html`側は`host.get`の`selectTags`（既存で取得済みだった）から読み取る
+   読み取り専用に変更した（`getHostRole()`ヘルパー関数、実機のみ対象。監視外の手動追加機器は
+   Zabbixホストが存在しないため、従来どおりlocalStorageのまま）。役割の編集UIは`atlib_monthly_report.html`
+   の実機分のみ削除し、「役割は顧客ポータルで設定してください」の表示に置き換えた。
+2. **顧客ポータルのレイアウトをhierarchical化**。`public/topology.html`の`vis.Network`オプションを
+   `atlib_monthly_report.html`と同じ設定（`layout.hierarchical`、`direction:'UD'`、`physics:false`、
+   役割別level固定）に変更し、更新のたびに配置が変わる問題を解消した。
+
 ---
 
 ## 既存システムとの整合性
