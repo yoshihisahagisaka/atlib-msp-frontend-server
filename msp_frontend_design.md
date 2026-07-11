@@ -660,6 +660,32 @@ Phase 5-bの本番反映後、実機確認で3点の追加要望が出た。
    （cubicBezierより角ばった近似）に変更して評価してもらう方針とした。完全な直角が必要な場合は
    エッジ座標を自前計算するカスタム実装が別途必要（未着手）。
 
+### Phase 5-d：階層ロジックの接続深さベース化、線種再調整、凡例レイアウト修正、上位ポートのポータル移管（実装 2026-07-11）
+
+Phase 5-cの本番反映後、複数のスイッチが同じ上位機器に接続する構成（スイッチ02・03が両方スイッチ01配下）で
+実機検証したところ、3台とも同じ階層（level）に配置され、エッジが隣接ノードの真上を通過して「03が02に
+接続しているように見える」誤表示が発生した。
+
+**原因**: `public/topology.html`の`buildGraph`・`atlib_monthly_report.html`の`_renderTopologyMap`とも、
+ノードの`level`を**役割（role）に応じた固定値**（router:0, switch:1, ap:2, printer/other:3）で決めていた。
+スイッチ01・02・03は役割が全て"switch"のため強制的に同じ段に並び、実際の親子関係（02・03は01の子）が
+レイアウトに反映されていなかった。hierarchicalレイアウトは親→子で段を降りる構造が前提のため、同一階層内の
+ノード同士をエッジで結ぶとレイアウトエンジンが横に詰めて配置し、エッジが隣接ノードと重なって見える。
+
+**対応**:
+1. **階層を役割ベースから接続深さベースに変更**: 役割は色・サイズの決定にのみ使い、`level`は実際の接続関係
+   （LLDPエッジ、または手動指定の上位接続先）を辿った深さで計算する関数（`computeLevels`/
+   `_computeTopologyLevels`、循環参照ガードつき）を両ファイルに実装。上位接続先が無いノードはlevel 0。
+2. **エッジをより直線的に**: `atlib_monthly_report.html`側もcubicBezierから`smooth:false`（完全な直線）に
+   統一（前回`public/topology.html`に適用した`vertical/roundness:0`よりもさらに直線に近づけた）。
+3. **`atlib_monthly_report.html`の凡例オーバーレイ修正**: `.map-legend`が`position:absolute`でグラフ上に
+   重ねて表示されており、ノードが増えると隠れる問題があった。`#map-container`を`display:flex`に変更し、
+   グラフを`flex:1`・凡例を固定幅サイドバー（`position:static`）にして常に重ならないようにした。
+4. **「上位ポート」もポータルへ移設**: 役割・上位接続先・ケーブル種別と同じパターンで
+   Zabbixホストタグ`tag="uplinkPort"`を追加。LLDP自動検出済みの機器では非表示、手動設定時のみ
+   `public/topology.html`にテキスト入力欄を表示。`atlib_monthly_report.html`側は`getHostUplinkPort()`で
+   読み取り専用化した（`atlib_monthly_report.html`の既存`port`列と同一概念として統合）。
+
 ---
 
 ## 既存システムとの整合性
