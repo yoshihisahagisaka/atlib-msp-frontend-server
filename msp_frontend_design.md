@@ -523,7 +523,7 @@ Zabbixのユーザー管理を使わず、msp-frontend-server側のDBで顧客�
 -- 顧客アカウント
 CREATE TABLE customers (
   id              VARCHAR(36) PRIMARY KEY,  -- UUID
-  customer_code   VARCHAR(20) UNIQUE NOT NULL,  -- 内部管理用の英数字ID（例: atlib001）。Zabbix上の表示名（日本語可）とは別管理
+  customer_code   VARCHAR(20) UNIQUE NOT NULL,  -- 内部管理用の英数字ID（命名規則: atlse+6桁連番、例: atlse000001）。Zabbix上の表示名（日本語可）とは別管理
   company_name    VARCHAR(255) NOT NULL,        -- Zabbix側のホストグループ名に使う表示名（例: atLIB株式会社様）
   email           VARCHAR(255) UNIQUE NOT NULL,  -- ログインID兼連絡先
   password_hash   VARCHAR(255) NOT NULL,
