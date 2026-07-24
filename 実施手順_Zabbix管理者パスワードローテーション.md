@@ -62,9 +62,13 @@
 
 ## 手順4: 古いセッションをクリアする
 
-1. **画面/コマンド**: 以下をそのまま実行する（`<msp-frontend-serverの外部IP>`は担当エンジニアに確認するか、`gcloud compute instances describe zabbix-server --zone=asia-northeast1-a --format="value(networkInterfaces[0].accessConfigs[0].natIP)"`で調べる）
+1. **画面/コマンド**: 以下をそのまま実行する（`<msp-frontend-serverの外部IP>`は担当エンジニアに確認する）
    ```powershell
    ssh -i "$env:USERPROFILE\.ssh\google_compute_engine" yoshihisa_hagisaka@<msp-frontend-serverの外部IP> "sudo rm -f /tmp/atlib_zbx_token.cache"
+   ```
+2. **わからない場合**: 以下で最新の外部IPを調べる
+   ```powershell
+   gcloud compute instances describe zabbix-server --zone=asia-northeast1-a --format="value(networkInterfaces[0].accessConfigs[0].natIP)"
    ```
 
 ---
